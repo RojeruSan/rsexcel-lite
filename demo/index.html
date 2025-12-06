@@ -3,378 +3,831 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RsExcelLite Test - Versión Corregida</title>
+    <title>RsExcelLite v1.1.1 - Demo Corregido</title>
+    <!-- Usar la versión corregida localmente -->
+    <script src="../dist/rs-excel-lite.standalone.min.js?v=37"></script>
     <style>
+        * { box-sizing: border-box; }
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Arial, sans-serif;
             max-width: 1200px;
             margin: 0 auto;
             padding: 20px;
-            background: #f5f5f5;
+            background: #f5f7fa;
         }
-        .container {
-            background: white;
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
             padding: 30px;
             border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .header h1 { margin: 0; font-size: 2.5em; }
+        .header .version { opacity: 0.9; font-size: 0.9em; }
+        .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .example-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            border-left: 5px solid #667eea;
         }
-        h1 {
-            color: #333;
-            border-bottom: 2px solid #4CAF50;
-            padding-bottom: 10px;
-        }
-        .test-section {
-            margin: 30px 0;
-            padding: 20px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            background: #f9f9f9;
-        }
+        .example-card:hover { transform: translateY(-3px); }
+        .example-card h3 { color: #667eea; margin-top: 0; }
         button {
-            background: #4CAF50;
+            background: #667eea;
             color: white;
             border: none;
             padding: 12px 24px;
-            border-radius: 5px;
+            border-radius: 6px;
             cursor: pointer;
             font-size: 16px;
-            margin: 10px 5px;
+            font-weight: 600;
             transition: background 0.3s;
-        }
-        button:hover {
-            background: #45a049;
-        }
-        table {
+            margin-top: 10px;
             width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-            background: white;
         }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 12px;
-            text-align: left;
+        button:hover { background: #5a67d8; }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
         }
-        th {
-            background: #4CAF50;
-            color: white;
-        }
-        tr:nth-child(even) {
-            background: #f2f2f2;
-        }
-        .code {
-            background: #2d2d2d;
-            color: #f8f8f2;
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
             padding: 15px;
-            border-radius: 5px;
+            border-radius: 6px;
             font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin: 15px 0;
             overflow-x: auto;
-            margin: 20px 0;
         }
-        .result {
+        .log-console {
+            background: #1a202c;
+            color: #68d391;
             padding: 15px;
-            margin: 10px 0;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+            white-space: pre-wrap;
+        }
+        .success { color: #48bb78; }
+        .error { color: #f56565; }
+        .warning { color: #ed8936; }
+        .info { color: #4299e1; }
+        .status {
+            padding: 10px;
             border-radius: 5px;
+            margin: 10px 0;
             display: none;
         }
-        .success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        .error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
+        .status.success { background: #c6f6d5; color: #22543d; }
+        .status.error { background: #fed7d7; color: #742a2a; }
     </style>
 </head>
 <body>
+<div class="header">
+    <h1>RsExcelLite <span class="version">v1.1.1 - CORREGIDO</span></h1>
+    <p>Librería completa y standalone para exportar Excel en el navegador</p>
+</div>
+
+<div id="statusMessage" class="status"></div>
+
 <div class="container">
-    <h1>🔧 RsExcelLite v1.0.0 - Prueba de Exportación</h1>
-    <p>Esta versión corrige los problemas de compatibilidad con Excel.</p>
-
-    <!-- Test 1: Datos simples -->
-    <div class="test-section">
-        <h2>Test 1: Datos Básicos</h2>
-        <table>
-            <thead>
-            <tr>
-                <th>Nombre</th>
-                <th>Edad</th>
-                <th>Ciudad</th>
-                <th>Salario</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr>
-                <td>Ana García</td>
-                <td>28</td>
-                <td>Madrid</td>
-                <td>45000</td>
-            </tr>
-            <tr>
-                <td>Carlos López</td>
-                <td>35</td>
-                <td>Barcelona</td>
-                <td>52000</td>
-            </tr>
-            <tr>
-                <td>María Ruiz</td>
-                <td>31</td>
-                <td>Valencia</td>
-                <td>38500</td>
-            </tr>
-            </tbody>
-        </table>
-
-        <button onclick="testBasic()">Exportar Datos Básicos</button>
-        <button onclick="testBasicWithOptions()">Con AutoFit y Filtros</button>
-
-        <div id="result1" class="result"></div>
+    <!-- Ejemplo 1: Básico -->
+    <div class="example-card">
+        <h3>✅ Ejemplo 1: Exportación Básica</h3>
+        <p>Exportación simple con datos mixtos</p>
+        <div class="code-block">const datos = [
+            ['Nombre', 'Edad', 'Email', 'Fecha'],
+            ['Juan Pérez', 30, 'juan@email.com', new Date()],
+            ['María López', 25, 'maria@email.com', new Date()]
+            ];
+            RsExcelLite.exportToExcel(datos, 'empleados.xlsx');</div>
+        <button onclick="ejemplo1()" id="btn1">Probar Ejemplo 1</button>
     </div>
 
-    <!-- Test 2: Tipos de datos mixtos -->
-    <div class="test-section">
-        <h2>Test 2: Tipos Mixtos</h2>
-        <table>
-            <thead>
+    <!-- Ejemplo 2: AutoFit y Filtros -->
+    <div class="example-card">
+        <h3>✅ Ejemplo 2: AutoFit + Filtros</h3>
+        <p>Ajuste automático de columnas con filtros</p>
+        <div class="code-block">RsExcelLite.exportToExcel(datosVentas,
+            'ventas.xlsx', 'Ventas 2024', {
+            autoFit: true,
+            enableFilters: true,
+            headerRow: true,
+            headerStyle: true
+            });</div>
+        <button onclick="ejemplo2()" id="btn2">Probar Ejemplo 2</button>
+    </div>
+
+    <!-- Ejemplo 3: Protección -->
+    <div class="example-card">
+        <h3>✅ Ejemplo 3: Hoja Protegida</h3>
+        <p>Protección con contraseña (demo: clave123)</p>
+        <div class="code-block">RsExcelLite.exportToExcel(datos,
+            'nomina.xlsx', 'Nómina', {
+            protectSheet: true,
+            protectPassword: 'clave123',
+            autoFit: true,
+            headerRow: true
+            });</div>
+        <button onclick="ejemplo3()" id="btn3">Probar Ejemplo 3</button>
+    </div>
+
+    <!-- Ejemplo 4: Freeze Panes -->
+    <div class="example-card">
+        <h3>✅ Ejemplo 4: Freeze Panes</h3>
+        <p>Congelar primera fila para datos grandes</p>
+        <div class="code-block">// Datos con 100 filas
+            RsExcelLite.exportToExcel(datosGrandes,
+            'inventario.xlsx', 'Inventario', {
+            autoFit: true,
+            enableFilters: true,
+            headerRow: true,
+            headerStyle: true,
+            freezePane: 'A2'
+            });</div>
+        <button onclick="ejemplo4()" id="btn4">Probar Ejemplo 4</button>
+    </div>
+
+    <!-- Ejemplo 5: Objetos a Arrays -->
+    <div class="example-card">
+        <h3>✅ Ejemplo 5: Convertir Objetos</h3>
+        <p>Convertir array de objetos a Excel</p>
+        <div class="code-block">const objetos = [
+            { id: 1, nombre: 'Juan', edad: 30 },
+            { id: 2, nombre: 'María', edad: 25 }
+            ];
+            const aoa = RsExcelLite.objectsToArrays(objetos);
+            RsExcelLite.exportToExcel(aoa, ...);</div>
+        <button onclick="ejemplo5()" id="btn5">Probar Ejemplo 5</button>
+    </div>
+
+    <!-- Ejemplo 6: Tipos de Datos -->
+    <div class="example-card">
+        <h3>✅ Ejemplo 6: Tipos Mixtos</h3>
+        <p>Manejo automático de diferentes tipos de datos</p>
+        <div class="code-block">const datosMixtos = [
+            ['Entero', 100, new Date()],
+            ['Decimal', 99.99, null],
+            ['Booleano', true, 'Texto'],
+            ['Texto numérico', '123.45', undefined]
+            ];</div>
+        <button onclick="ejemplo6()" id="btn6">Probar Ejemplo 6</button>
+    </div>
+
+    <!-- Ejemplo 7: Configuración -->
+    <div class="example-card">
+        <h3>✅ Ejemplo 7: Configuración</h3>
+        <p>Configurar librería globalmente</p>
+        <div class="code-block">RsExcelLite.setConfig({
+            logLevel: 'info',
+            defaultColumnWidth: 15
+            });
+            console.log(RsExcelLite.getInfo());</div>
+        <button onclick="ejemplo7()" id="btn7">Probar Ejemplo 7</button>
+    </div>
+
+    <!-- Ejemplo 8: Tabla HTML -->
+    <div class="example-card">
+        <h3>✅ Ejemplo 8: Tabla HTML</h3>
+        <p>Exportar tabla HTML a Excel</p>
+        <table id="miTabla" border="1" style="width: 100%; margin: 10px 0; border-collapse: collapse;">
+            <thead style="background: #667eea; color: white;">
             <tr>
-                <th>Producto</th>
-                <th>Precio</th>
-                <th>Stock</th>
-                <th>Activo</th>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Email</th>
                 <th>Fecha</th>
             </tr>
             </thead>
             <tbody>
-            <tr>
-                <td>Laptop Dell</td>
-                <td>899.99</td>
-                <td>15</td>
-                <td>Sí</td>
-                <td>2024-03-15</td>
-            </tr>
-            <tr>
-                <td>Mouse Logitech</td>
-                <td>29.99</td>
-                <td>45</td>
-                <td>Sí</td>
-                <td>2024-02-28</td>
-            </tr>
-            <tr>
-                <td>Teclado Mecánico</td>
-                <td>89.50</td>
-                <td>0</td>
-                <td>No</td>
-                <td>2024-01-10</td>
-            </tr>
+            <tr><td>1</td><td>Juan Pérez</td><td>juan@email.com</td><td>2024-01-15</td></tr>
+            <tr><td>2</td><td>María López</td><td>maria@email.com</td><td>2024-02-20</td></tr>
+            <tr><td>3</td><td>Carlos Ruiz</td><td>carlos@email.com</td><td>2024-03-10</td></tr>
             </tbody>
         </table>
-
-        <button onclick="testMixedTypes()">Exportar Tipos Mixtos</button>
-
-        <div id="result2" class="result"></div>
+        <button onclick="ejemplo8()" id="btn8">Exportar Tabla HTML</button>
     </div>
 
-    <!-- Test 3: Código de ejemplo -->
-    <div class="test-section">
-        <h2>Código de Ejemplo</h2>
-        <div class="code">
-            // Incluir la librería
-            &lt;script src="rs-excel-lite.standalone.min.js"&gt;&lt;/script&gt;
-
-            // Datos de ejemplo
-            const datos = [
-            ['Nombre', 'Edad', 'Email'],
-            ['Juan Pérez', 30, 'juan@email.com'],
-            ['María López', 25, 'maria@email.com'],
-            ['Carlos Ruiz', 35, 'carlos@email.com']
-            ];
-
-            // Exportar con opciones
-            RsExcelLite.exportToExcel(datos, 'empleados.xlsx', 'Personal', {
-            autoFit: true,        // Ajustar ancho de columnas
-            enableFilters: true   // Habilitar filtros
+    <!-- Ejemplo 9: Tabla HTML -->
+    <div class="example-card">
+        <h3>✅ Ejemplo 9: Multiples Hojas</h3>
+        <p>Soporte para múltiples hojas</p>
+        <div class="code-block">const sheet1 = RsExcelLite.createSheetConfig('Clientes', datosClientes, {
+            autoFit: true,
+            headerRow: true
             });
-        </div>
 
-        <button onclick="runExample()">Ejecutar Este Ejemplo</button>
+            const sheet2 = RsExcelLite.createSheetConfig('Productos', datosProductos, {
+            autoFit: true,
+            headerRow: true,
+            enableFilters: true
+            });
 
-        <div id="result3" class="result"></div>
-    </div>
-
-    <!-- Test 4: Datos vacíos/nulos -->
-    <div class="test-section">
-        <h2>Test 4: Datos con Valores Nulos/Vacíos</h2>
-        <button onclick="testNullValues()">Exportar con Valores Nulos</button>
-        <button onclick="testEmptyData()">Exportar Datos Vacíos</button>
-
-        <div id="result4" class="result"></div>
-    </div>
-
-    <!-- Debug info -->
-    <div class="test-section">
-        <h2>Información de Depuración</h2>
-        <div id="debugInfo"></div>
-        <button onclick="checkLibrary()">Verificar Librería</button>
+            await RsExcelLite.exportSheets([sheet1, sheet2], 'reporte_completo.xlsx');</div>
+        <button onclick="ejemplo9()" id="btn9">Probar Ejemplo 6</button>
     </div>
 </div>
 
-<!-- Incluir RsExcelLite -->
-<script>
-    // Primero, cargar la librería de forma síncrona para pruebas
-    document.write('<script src="../dist/rs-excel-lite.standalone.min.js?v=3"><\/script>');
-</script>
+<div style="margin-top: 40px;">
+    <h3>📝 Console Log</h3>
+    <div id="logConsole" class="log-console">[RsExcelLite Demo Iniciado]
+        Esperando acciones...</div>
+</div>
+
+<div style="text-align: center; margin-top: 40px; padding: 20px; border-top: 1px solid #e2e8f0;">
+    <p>RsExcelLite v1.1.1 - Hecho con ❤️ por <strong>RojeruSan</strong></p>
+    <p><small>MIT License - Incluye JSZip bajo licencia MIT/GPLv3</small></p>
+</div>
 
 <script>
-    // Mostrar resultados
-    function showResult(sectionId, message, isError = false) {
-        const resultDiv = document.getElementById(sectionId);
-        resultDiv.textContent = message;
-        resultDiv.className = 'result ' + (isError ? 'error' : 'success');
-        resultDiv.style.display = 'block';
-
-        setTimeout(() => {
-            resultDiv.style.display = 'none';
-        }, 5000);
-    }
-
-    // Test 1: Datos básicos
-    async function testBasic() {
-        try {
-            const data = [
-                ['Nombre', 'Edad', 'Ciudad', 'Salario'],
-                ['Ana García', 28, 'Madrid', 45000],
-                ['Carlos López', 35, 'Barcelona', 52000],
-                ['María Ruiz', 31, 'Valencia', 38500]
-            ];
-
-            await RsExcelLite.exportToExcel(data, 'empleados_basico.xlsx', 'Empleados');
-            showResult('result1', '✅ Archivo exportado exitosamente: empleados_basico.xlsx');
-        } catch (error) {
-            showResult('result1', '❌ Error: ' + error.message, true);
-        }
-    }
-
-    async function testBasicWithOptions() {
-        try {
-            const data = [
-                ['ID', 'Nombre', 'Departamento', 'Salario', 'Fecha Ingreso'],
-                [1, 'Ana García', 'Ventas', 45000, new Date('2023-03-15')],
-                [2, 'Carlos López', 'TI', 52000, new Date('2022-11-30')],
-                [3, 'María Ruiz', 'Marketing', 38500, new Date('2024-01-10')],
-                [4, 'Juan Martínez', 'Finanzas', 47500, new Date('2021-08-22')]
-            ];
-
-            await RsExcelLite.exportToExcel(data, 'empleados_avanzado.xlsx', 'Personal 2024', {
-                autoFit: true,
-                enableFilters: true
-            });
-            showResult('result1', '✅ Archivo exportado con autoFit y filtros: empleados_avanzado.xlsx');
-        } catch (error) {
-            showResult('result1', '❌ Error: ' + error.message, true);
-        }
-    }
-
-    // Test 2: Tipos mixtos
-    async function testMixedTypes() {
-        try {
-            const data = [
-                ['Producto', 'Precio', 'Stock', 'Activo', 'Fecha Actualización'],
-                ['Laptop Dell XPS', 899.99, 15, true, new Date('2024-03-15')],
-                ['Mouse Logitech MX', 29.99, 45, true, new Date('2024-02-28')],
-                ['Teclado Mecánico', 89.50, 0, false, new Date('2024-01-10')],
-                ['Monitor 4K', 349.99, 8, true, new Date('2024-03-01')]
-            ];
-
-            await RsExcelLite.exportToExcel(data, 'inventario.xlsx', 'Inventario');
-            showResult('result2', '✅ Archivo exportado: inventario.xlsx');
-        } catch (error) {
-            showResult('result2', '❌ Error: ' + error.message, true);
-        }
-    }
-
-    // Test 3: Ejemplo del código
-    async function runExample() {
-        try {
-            const datos = [
-                ['Nombre', 'Edad', 'Email', 'Departamento'],
-                ['Juan Pérez', 30, 'juan@email.com', 'Ventas'],
-                ['María López', 25, 'maria@email.com', 'Marketing'],
-                ['Carlos Ruiz', 35, 'carlos@email.com', 'TI'],
-                ['Ana García', 28, 'ana@email.com', 'Recursos Humanos']
-            ];
-
-            await RsExcelLite.exportToExcel(datos, 'ejemplo_personal.xlsx', 'Personal', {
-                autoFit: true,
-                enableFilters: true
-            });
-            showResult('result3', '✅ Ejemplo ejecutado: ejemplo_personal.xlsx');
-        } catch (error) {
-            showResult('result3', '❌ Error: ' + error.message, true);
-        }
-    }
-
-    // Test 4: Valores nulos/vacíos
-    async function testNullValues() {
-        try {
-            const data = [
-                ['ID', 'Nombre', 'Email', 'Teléfono', 'Notas'],
-                [1, 'Ana García', 'ana@email.com', '555-0101', 'Cliente preferente'],
-                [2, 'Carlos López', null, null, ''],
-                [3, null, 'info@empresa.com', '555-0202', 'Contacto principal'],
-                [4, 'María Ruiz', 'maria@email.com', '', null]
-            ];
-
-            await RsExcelLite.exportToExcel(data, 'datos_nulos.xlsx', 'Clientes');
-            showResult('result4', '✅ Archivo exportado con valores nulos: datos_nulos.xlsx');
-        } catch (error) {
-            showResult('result4', '❌ Error: ' + error.message, true);
-        }
-    }
-
-    async function testEmptyData() {
-        try {
-            // Datos vacíos
-            await RsExcelLite.exportToExcel([], 'vacio.xlsx', 'Hoja Vacía');
-            showResult('result4', '✅ Archivo vacío exportado: vacio.xlsx');
-        } catch (error) {
-            showResult('result4', '❌ Error: ' + error.message, true);
-        }
-    }
-
-    // Verificar librería
-    function checkLibrary() {
-        const debugInfo = document.getElementById('debugInfo');
-        let info = '<h3>Estado de RsExcelLite:</h3>';
-
-        if (typeof RsExcelLite === 'undefined') {
-            info += '<p style="color: red;">❌ RsExcelLite NO está cargado</p>';
-        } else {
-            info += '<p style="color: green;">✅ RsExcelLite está cargado</p>';
-            info += `<p>Versión: ${RsExcelLite.version || 'No disponible'}</p>`;
-            info += `<p>Métodos disponibles: ${Object.keys(RsExcelLite).join(', ')}</p>`;
-
-            // Verificar JSZip
-            try {
-                const zip = new JSZip();
-                info += '<p style="color: green;">✅ JSZip está funcionando</p>';
-            } catch (e) {
-                info += `<p style="color: red;">❌ JSZip error: ${e.message}</p>`;
-            }
-        }
-
-        debugInfo.innerHTML = info;
-    }
-
-    // Verificar al cargar la página
-    window.addEventListener('load', function() {
-        console.log('RsExcelLite cargado:', typeof RsExcelLite !== 'undefined');
-        if (typeof RsExcelLite !== 'undefined') {
-            console.log('Versión:', RsExcelLite.version);
-        }
+    // Configurar logging
+    RsExcelLite.setConfig({
+        logLevel: 'debug'
     });
+
+    // Variables globales
+    let isProcessing = false;
+    const logConsole = document.getElementById('logConsole');
+    const statusMessage = document.getElementById('statusMessage');
+
+    // Función para mostrar mensajes
+    function showMessage(message, type = 'info') {
+        statusMessage.textContent = message;
+        statusMessage.className = `status ${type}`;
+        statusMessage.style.display = 'block';
+
+        if (type === 'success') {
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 3000);
+        }
+    }
+
+    // Función para agregar logs
+    function addLog(message, type = 'info') {
+        const timestamp = new Date().toLocaleTimeString();
+        const logEntry = `[${timestamp}] ${message}\n`;
+
+        // Agregar clase CSS para color
+        const span = document.createElement('span');
+        span.className = type;
+        span.textContent = logEntry;
+
+        logConsole.appendChild(span);
+        logConsole.scrollTop = logConsole.scrollHeight;
+    }
+
+    // Interceptar console.log para mostrar en nuestra consola
+    const originalConsole = {
+        log: console.log,
+        info: console.info,
+        warn: console.warn,
+        error: console.error
+    };
+
+    console.log = function(...args) {
+        addLog(args.join(' '), 'info');
+        originalConsole.log.apply(console, args);
+    };
+
+    console.info = function(...args) {
+        addLog(args.join(' '), 'info');
+        originalConsole.info.apply(console, args);
+    };
+
+    console.warn = function(...args) {
+        addLog(args.join(' '), 'warning');
+        originalConsole.warn.apply(console, args);
+    };
+
+    console.error = function(...args) {
+        addLog(args.join(' '), 'error');
+        originalConsole.error.apply(console, args);
+    };
+
+    // Función para manejar botones
+    function handleButtonClick(buttonId, callback) {
+        if (isProcessing) {
+            showMessage('Espera a que termine la operación actual', 'warning');
+            return;
+        }
+
+        const button = document.getElementById(buttonId);
+        const originalText = button.textContent;
+
+        isProcessing = true;
+        button.disabled = true;
+        button.textContent = 'Procesando...';
+
+        try {
+            callback();
+        } catch (error) {
+            console.error('Error en callback:', error);
+            showMessage(`Error: ${error.message}`, 'error');
+        } finally {
+            setTimeout(() => {
+                button.disabled = false;
+                button.textContent = originalText;
+                isProcessing = false;
+            }, 1000);
+        }
+    }
+
+    // EJEMPLO 1: Exportación Básica (CORREGIDO)
+    function ejemplo1() {
+        handleButtonClick('btn1', () => {
+            console.info('=== EJEMPLO 1: Exportación Básica ===');
+
+            const datos = [
+                ['Nombre', 'Edad', 'Email', 'Fecha de Registro'],
+                ['Juan Pérez', 30, 'juan@email.com', new Date()],
+                ['María López', 25, 'maria@email.com', new Date('2024-02-20')],
+                ['Carlos Ruiz', 35, 'carlos@email.com', new Date('2024-03-15')]
+            ];
+
+            console.log('Datos a exportar:', datos);
+
+            RsExcelLite.exportToExcel(datos, 'empleados_basico.xlsx', 'Empleados')
+                .then(() => {
+                    console.info('✅ Exportación básica completada exitosamente');
+                    showMessage('✅ Archivo "empleados_basico.xlsx" descargado', 'success');
+                })
+                .catch(error => {
+                    console.error('❌ Error en exportación básica:', error);
+                    showMessage(`❌ Error: ${error.message}`, 'error');
+                });
+        });
+    }
+
+    // EJEMPLO 2: AutoFit y Filtros (CORREGIDO)
+    function ejemplo2() {
+        handleButtonClick('btn2', () => {
+            console.info('=== EJEMPLO 2: AutoFit + Filtros ===');
+
+            const datosVentas = [
+                ['Producto', 'Cantidad', 'Precio Unitario', 'Total'],
+                ['Laptop Gaming', 5, 1200.50, '=B2*C2'],
+                ['Mouse Inalámbrico', 150, 25.99, '=B3*C3'],
+                ['Teclado Mecánico', 0, 45.00, '=B4*C4'],
+                ['Monitor 24"', 12, 189.99, '=B5*C5']
+            ];
+
+            console.log('Datos de ventas:', datosVentas);
+
+            RsExcelLite.exportToExcel(datosVentas, 'ventas_2024.xlsx', 'Ventas Q1', {
+                autoFit: true,
+                enableFilters: true,
+                headerRow: true,
+                headerStyle: true
+            })
+                .then(() => {
+                    console.info('✅ Ventas exportadas con autoFit y filtros');
+                    showMessage('✅ Archivo "ventas_2024.xlsx" descargado', 'success');
+                })
+                .catch(error => {
+                    console.error('❌ Error exportando ventas:', error);
+                    showMessage(`❌ Error: ${error.message}`, 'error');
+                });
+        });
+    }
+
+    // EJEMPLO 3: Protección con Contraseña (CORREGIDO)
+    function ejemplo3() {
+        handleButtonClick('btn3', () => {
+            console.info('=== EJEMPLO 3: Hoja Protegida ===');
+
+            const datosConfidenciales = [
+                ['ID', 'Nombre', 'Salario', 'Departamento', 'Fecha Ingreso'],
+                [1, 'Ana García', 45000, 'TI', new Date('2020-03-15')],
+                [2, 'Luis Martínez', 52000, 'Ventas', new Date('2019-07-22')],
+                [3, 'Sofía Rodríguez', 38000, 'RH', new Date('2021-11-30')]
+            ];
+
+            console.log('Datos confidenciales:', datosConfidenciales);
+
+            RsExcelLite.exportToExcel(datosConfidenciales, 'nomina_confidencial.xlsx', 'Nómina 2024', {
+                protectSheet: true,
+                protectPassword: 'clave123',
+                autoFit: true,
+                headerRow: true,
+                headerStyle: true
+            })
+                .then(() => {
+                    console.info('✅ Nómina protegida exportada exitosamente');
+                    console.warn('⚠️ Contraseña de demostración: clave123');
+                    showMessage('✅ Archivo "nomina_confidencial.xlsx" descargado (contraseña: clave123)', 'success');
+                })
+                .catch(error => {
+                    console.error('❌ Error exportando nómina:', error);
+                    showMessage(`❌ Error: ${error.message}`, 'error');
+                });
+        });
+    }
+
+    // EJEMPLO 4: Freeze Panes (CORREGIDO)
+    function ejemplo4() {
+        handleButtonClick('btn4', () => {
+            console.info('=== EJEMPLO 4: Freeze Panes + Datos Grandes ===');
+
+            // Generar datos de ejemplo con 50 filas (no 100 para evitar problemas)
+            const categorias = ['Electrónica', 'Hogar', 'Oficina', 'Ropa', 'Alimentos'];
+            const datosGrandes = [
+                ['ID', 'Producto', 'Categoría', 'Stock', 'Precio Unitario']
+            ];
+
+            for (let i = 1; i <= 50; i++) {
+                datosGrandes.push([
+                    i,
+                    `Producto ${String(i).padStart(3, '0')}`,
+                    categorias[i % categorias.length],
+                    Math.floor(Math.random() * 500),
+                    (Math.random() * 500 + 10).toFixed(2)
+                ]);
+            }
+
+            RsExcelLite.exportToExcel(datosGrandes, 'inventario_grande.xlsx', 'Inventario General', {
+                autoFit: true,
+                enableFilters: true,
+                headerRow: true,
+                headerStyle: true,
+                freezePane: 'A2'
+            })
+                .then(() => {
+                    console.info('✅ Inventario grande exportado con freeze pane');
+                    showMessage('✅ Archivo "inventario_grande.xlsx" descargado', 'success');
+                })
+                .catch(error => {
+                    console.error('❌ Error exportando inventario:', error);
+                    showMessage(`❌ Error: ${error.message}`, 'error');
+                });
+        });
+    }
+
+    // EJEMPLO 5: Array de Objetos (CORREGIDO)
+    function ejemplo5() {
+        handleButtonClick('btn5', () => {
+            console.info('=== EJEMPLO 5: Convertir Objetos a Arrays ===');
+
+            const objetos = [
+                { id: 1, nombre: 'Juan Pérez', edad: 30, email: 'juan@email.com', activo: true, salario: 45000.50 },
+                { id: 2, nombre: 'María López', edad: 25, email: 'maria@email.com', activo: false, salario: 38000.00 },
+                { id: 3, nombre: 'Carlos Ruiz', edad: 35, email: 'carlos@email.com', activo: true, salario: 52000.75 },
+                { id: 4, nombre: 'Ana García', edad: 28, email: 'ana@email.com', activo: true, salario: '' }
+            ];
+
+            console.log('Objetos originales:', objetos);
+
+            // Opción 1: Con encabezados automáticos
+            const aoaAuto = RsExcelLite.objectsToArrays(objetos);
+            console.log('Array convertido automáticamente:', aoaAuto);
+
+            // Opción 2: Con encabezados personalizados
+            const aoaCustom = RsExcelLite.objectsToArrays(objetos,
+                ['ID', 'Nombre Completo', 'Edad', 'Correo Electrónico', 'Activo', 'Salario'],
+                { includeHeaders: true }
+            );
+            console.log('Array con encabezados personalizados:', aoaCustom);
+
+            // Exportar la versión con encabezados personalizados
+            RsExcelLite.exportToExcel(aoaCustom, 'usuarios_registro.xlsx', 'Usuarios', {
+                autoFit: true,
+                enableFilters: true,
+                headerRow: true,
+                headerStyle: true,
+            })
+                .then(() => {
+                    console.info('✅ Objetos convertidos y exportados exitosamente');
+                    showMessage('✅ Archivo "usuarios_registro.xlsx" descargado', 'success');
+                })
+                .catch(error => {
+                    console.error('❌ Error exportando objetos:', error);
+                    showMessage(`❌ Error: ${error.message}`, 'error');
+                });
+        });
+    }
+
+    // EJEMPLO 6: Tipos de Datos Mixtos (CORREGIDO)
+    function ejemplo6() {
+        handleButtonClick('btn6', () => {
+            console.info('=== EJEMPLO 6: Tipos de Datos Mixtos ===');
+
+            const datosMixtos = [
+                ['Tipo', 'Valor', 'Fecha', 'Notas'],
+                ['Entero positivo', 100, new Date('2024-01-15'), 'Número entero'],
+                ['Entero negativo', -50, new Date('2024-02-20'), 'Número negativo'],
+                ['Decimal', 99.99, new Date('2024-03-10'), 'Número decimal'],
+                ['Booleano true', true, new Date(), 'Valor verdadero'],
+                ['Booleano false', false, new Date('2023-12-31'), 'Valor falso'],
+                ['Número como texto', '123.45', null, 'String que parece número'],
+                ['Texto normal', 'Hola Mundo', '', 'Texto simple'],
+                ['Texto con &', 'Texto & especial', undefined, 'XML necesita escape'],
+                ['Vacío', '', new Date('2024-04-01'), 'String vacío'],
+                ['Null', null, null, 'Valor nulo'],
+                ['Undefined', undefined, undefined, 'Valor indefinido'],
+                ['Fecha JavaScript', new Date(), new Date(), 'Fecha actual']
+            ];
+
+            console.log('Datos con tipos mixtos:', datosMixtos);
+
+            RsExcelLite.exportToExcel(datosMixtos, 'tipos_datos.xlsx', 'Ejemplos Tipos', {
+                autoFit: true,
+                enableFilters: true,
+                headerRow: true,
+                headerStyle: true,
+            })
+                .then(() => {
+                    console.info('✅ Tipos de datos mixtos exportados exitosamente');
+                    showMessage('✅ Archivo "tipos_datos.xlsx" descargado', 'success');
+                })
+                .catch(error => {
+                    console.error('❌ Error exportando tipos mixtos:', error);
+                    showMessage(`❌ Error: ${error.message}`, 'error');
+                });
+        });
+    }
+
+    // EJEMPLO 7: Configuración Global (CORREGIDO)
+    function ejemplo7() {
+        handleButtonClick('btn7', () => {
+            console.info('=== EJEMPLO 7: Configuración Global ===');
+
+            // Mostrar configuración actual
+            console.log('Configuración actual:', RsExcelLite.config);
+
+            // Configurar librería
+            RsExcelLite.setConfig({
+                logLevel: 'info',
+                defaultFilename: 'mi_exportacion_personalizada.xlsx',
+                defaultColumnWidth: 15,
+                maxColumnWidth: 60,
+                minColumnWidth: 5
+            });
+
+            console.log('Nueva configuración:', RsExcelLite.config);
+
+            // Mostrar información de la librería
+            const info = RsExcelLite.getInfo();
+            console.info('Información de RsExcelLite:', info);
+
+            // Validar nombres de hoja
+            const nombresPrueba = [
+                'Hoja Normal',
+                'Hoja*con*asterisco',
+                'Hoja:con:dos:puntos',
+                'Hoja[con]corchetes',
+                'Hoja/muy/larga/que/supera/el/limite/de/caracteres/permitidos'
+            ];
+
+            nombresPrueba.forEach(nombre => {
+                const validacion = RsExcelLite.isValidSheetName(nombre);
+                console.log(`Validación "${nombre}":`, validacion);
+            });
+
+            // Crear datos de prueba y exportar
+            const datosPrueba = [
+                ['Configuración', 'Valor'],
+                ['Versión', info.version],
+                ['Autor', info.author],
+                ['Licencia', info.license],
+                ['Características', info.features.join(', ')],
+                ['Fecha de prueba', new Date()]
+            ];
+
+            RsExcelLite.exportToExcel(datosPrueba, null, 'Configuración Demo', {
+                autoFit: true,
+                headerRow: true,
+                headerStyle: true
+            })
+                .then(() => {
+                    console.info('✅ Configuración demostrada y exportada');
+                    showMessage('✅ Archivo "mi_exportacion_personalizada.xlsx" descargado', 'success');
+                })
+                .catch(error => {
+                    console.error('❌ Error en configuración:', error);
+                    showMessage(`❌ Error: ${error.message}`, 'error');
+                });
+        });
+    }
+
+    // EJEMPLO 8: Exportar Tabla HTML (CORREGIDO)
+    function ejemplo8() {
+        handleButtonClick('btn8', () => {
+            console.info('=== EJEMPLO 8: Tabla HTML a Excel ===');
+
+            function exportarTablaHTML(idTabla, nombreArchivo) {
+                const tabla = document.getElementById(idTabla);
+
+                if (!tabla) {
+                    throw new Error('Tabla no encontrada');
+                }
+
+                const datos = [];
+
+                // Encabezados
+                const encabezados = [];
+                const thead = tabla.querySelector('thead');
+
+                if (thead) {
+                    const ths = thead.querySelectorAll('th');
+                    ths.forEach(th => {
+                        // Limpiar texto y evitar caracteres problemáticos
+                        let text = th.textContent || th.innerText || '';
+                        text = text.trim()
+                            .replace(/\n/g, ' ')
+                            .replace(/\s+/g, ' ')
+                            .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+                        if (text) encabezados.push(text);
+                    });
+                }
+
+                // Si no hay thead, buscar th en la primera fila
+                if (encabezados.length === 0) {
+                    const primeraFila = tabla.querySelector('tr');
+                    if (primeraFila) {
+                        const celdas = primeraFila.querySelectorAll('th, td');
+                        celdas.forEach(cell => {
+                            let text = cell.textContent || cell.innerText || '';
+                            text = text.trim()
+                                .replace(/\n/g, ' ')
+                                .replace(/\s+/g, ' ')
+                                .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+                            if (text) encabezados.push(text);
+                        });
+                    }
+                }
+
+                // Agregar encabezados si existen
+                if (encabezados.length > 0) {
+                    datos.push(encabezados);
+                }
+
+                // Filas de datos
+                const tbody = tabla.querySelector('tbody');
+                let filasDatos;
+
+                if (tbody) {
+                    filasDatos = tbody.querySelectorAll('tr');
+                } else {
+                    // Si no hay tbody, usar todas las filas excepto la primera si ya se usó como encabezado
+                    const todasFilas = tabla.querySelectorAll('tr');
+                    const inicio = encabezados.length > 0 ? 1 : 0;
+                    filasDatos = Array.from(todasFilas).slice(inicio);
+                }
+
+                // Procesar filas
+                filasDatos.forEach(tr => {
+                    const fila = [];
+                    const celdas = tr.querySelectorAll('td');
+
+                    celdas.forEach(td => {
+                        let text = td.textContent || td.innerText || '';
+                        text = text.trim()
+                            .replace(/\n/g, ' ')
+                            .replace(/\s+/g, ' ')
+                            .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+                        fila.push(text || '');
+                    });
+
+                    // Solo agregar filas que tengan contenido
+                    if (fila.length > 0 && fila.some(cell => cell !== '')) {
+                        datos.push(fila);
+                    }
+                });
+
+                console.log('Datos extraídos de tabla:', datos);
+
+                // Si no hay datos válidos, usar datos de ejemplo
+                if (datos.length === 0 || (datos.length === 1 && datos[0].length === 0)) {
+                    datos.push(['ID', 'Nombre', 'Email']);
+                    datos.push(['1', 'Ejemplo', 'ejemplo@email.com']);
+                }
+
+                // Limpiar datos finales
+                const datosLimpios = datos.map(fila =>
+                    fila.map(celda => celda || '')
+                );
+
+                return RsExcelLite.exportToExcel(datosLimpios, nombreArchivo, 'Tabla Exportada', {
+                    autoFit: true,
+                    enableFilters: true,
+                    headerRow: encabezados.length > 0,
+                    headerStyle: true
+                });
+            }
+
+            exportarTablaHTML('miTabla', 'tabla_html_exportada.xlsx')
+                .then(() => {
+                    console.info('✅ Tabla HTML exportada exitosamente');
+                    showMessage('✅ Archivo "tabla_html_exportada.xlsx" descargado', 'success');
+                })
+                .catch(error => {
+                    console.error('❌ Error exportando tabla HTML:', error);
+                    showMessage(`❌ Error: ${error.message}`, 'error');
+                });
+        });
+    }
+
+    function ejemplo9() {
+        handleButtonClick('btn9', () => {
+            // Ejemplo 2: Múltiples hojas
+            // Hoja 1: Información de Clientes
+            const datosClientes = [
+                ['ID', 'Nombre Completo', 'Email', 'Teléfono', 'Ciudad', 'Fecha Registro', 'Activo'],
+                [1001, 'Ana García López', 'ana.garcia@email.com', '555-0101', 'Ciudad de México', new Date('2023-01-15'), true],
+                [1002, 'Carlos Rodríguez', 'carlos.rodriguez@email.com', '555-0102', 'Guadalajara', new Date('2023-02-20'), true],
+                [1003, 'María Fernández', 'maria.fernandez@email.com', '555-0103', 'Monterrey', new Date('2023-03-10'), true],
+                [1004, 'Juan Pérez Martínez', 'juan.perez@email.com', '555-0104', 'Puebla', new Date('2023-04-05'), false],
+                [1005, 'Laura Sánchez', 'laura.sanchez@email.com', '555-0105', 'Querétaro', new Date('2023-05-12'), true]
+            ];
+
+// Hoja 2: Productos en Inventario
+            const datosProductos = [
+                ['SKU', 'Nombre Producto', 'Categoría', 'Precio Unitario', 'Stock Actual', 'Stock Mínimo', 'Proveedor'],
+                ['PROD-001', 'Laptop Dell XPS 15', 'Electrónicos', 25999.99, 25, 5, 'TecnoSuministros'],
+                ['PROD-002', 'Mouse Logitech MX Master', 'Accesorios', 1299.50, 150, 30, 'Periféricos SA'],
+                ['PROD-003', 'Teclado Mecánico RGB', 'Accesorios', 899.99, 75, 15, 'Periféricos SA'],
+                ['PROD-004', 'Monitor 27" 4K', 'Electrónicos', 8999.00, 40, 10, 'VisualTech'],
+                ['PROD-005', 'Impresora Multifuncional', 'Oficina', 3499.00, 20, 5, 'OficinaPlus'],
+                ['PROD-006', 'Silla Ergonómica', 'Mobiliario', 4599.00, 30, 8, 'MueblesCorp'],
+                ['PROD-007', 'Disco Duro SSD 1TB', 'Almacenamiento', 1899.00, 100, 25, 'DataStore']
+            ];
+
+// Hoja 3: Ventas por Mes
+            const datosVentas = [
+                ['Mes', 'Ventas Totales', 'Costo de Ventas', 'Utilidad Bruta', '% Margen', 'Clientes Nuevos'],
+                ['Enero 2024', 1250000, 750000, 500000, '40.0%', 15],
+                ['Febrero 2024', 1180000, 708000, 472000, '40.0%', 12],
+                ['Marzo 2024', 1420000, 852000, 568000, '40.0%', 18],
+                ['Abril 2024', 1560000, 936000, 624000, '40.0%', 22],
+                ['Mayo 2024', 1480000, 888000, 592000, '40.0%', 19],
+                ['Junio 2024', 1620000, 972000, 648000, '40.0%', 25]
+            ];
+
+// Hoja 4: Empleados
+            const datosEmpleados = [
+                ['ID Empleado', 'Nombre', 'Departamento', 'Puesto', 'Salario Mensual', 'Fecha Ingreso', 'Activo'],
+                ['EMP-001', 'Roberto Mendoza', 'Ventas', 'Gerente de Ventas', 35000, new Date('2020-03-15'), true],
+                ['EMP-002', 'Sofía Ramírez', 'Ventas', 'Ejecutivo de Ventas', 22000, new Date('2021-06-10'), true],
+                ['EMP-003', 'Miguel Torres', 'TI', 'Desarrollador Senior', 42000, new Date('2019-08-22'), true],
+                ['EMP-004', 'Patricia López', 'Administración', 'Contadora', 28000, new Date('2022-01-15'), true],
+                ['EMP-005', 'Jorge Hernández', 'Logística', 'Coordinador', 25000, new Date('2021-11-30'), true]
+            ];
+
+            const hojaClientes = RsExcelLite.createSheetConfig('Clientes', datosClientes, {
+                autoFit: true,
+                headerRow: true,
+                headerStyle: true,
+                freezePane: 'A2', // Congelar encabezados
+                enableFilters: true // Habilitar filtros
+            });
+
+            const hojaProductos = RsExcelLite.createSheetConfig('Inventario', datosProductos, {
+                autoFit: true,
+                headerRow: true,
+                headerStyle: true,
+                freezePane: 'A2',
+                enableFilters: true
+            });
+
+            const hojaVentas = RsExcelLite.createSheetConfig('Ventas 2024', datosVentas, {
+                autoFit: true,
+                headerRow: true,
+                headerStyle: true,
+                freezePane: 'A2'
+            });
+
+            const hojaEmpleados = RsExcelLite.createSheetConfig('Empleados', datosEmpleados, {
+                autoFit: true,
+                headerRow: true,
+                headerStyle: true,
+                freezePane: 'A2',
+                enableFilters: true
+            });
+
+            RsExcelLite.exportSheets([
+                hojaClientes,
+                hojaProductos,
+                hojaVentas,
+                hojaEmpleados
+            ], 'reporte_empresa_completo.xlsx');
+
+        });
+    }
+
+
+    // Inicialización
+    console.info('=== RsExcelLite v2.0.0 Demo Cargado ===');
+    console.info('Versión:', RsExcelLite.version);
+    console.info('Listo para probar los ejemplos');
+    showMessage('✅ Demo cargado correctamente. Haz clic en cualquier ejemplo para probarlo.', 'success');
 </script>
 </body>
 </html>

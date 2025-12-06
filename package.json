@@ -1,6 +1,6 @@
 {
   "name": "rs-excel-lite",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "Complete standalone Excel export library for browser with JSZip included",
   "main": "dist/index.cjs.js",
   "module": "dist/index.esm.js",

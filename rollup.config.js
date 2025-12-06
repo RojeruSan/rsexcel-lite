@@ -7,7 +7,7 @@ const isWithDeps = process.env.BUILD === 'withdeps';
 
 // Banner con licencias
 const banner = `/*!
- * RsExcelLite v1.0.0 - Complete standalone Excel export library
+ * RsExcelLite v2.0.0 - Complete standalone Excel export library
  * Copyright (c) 2024 Rogelio Urieta Camacho (RojeruSan)
  * MIT License
  * 
@@ -61,7 +61,7 @@ const withDepsConfig = {
                 'jszip': 'JSZip'
             },
             banner: `/*!
- * RsExcelLite v1.0.0 - Excel export library
+ * RsExcelLite v2.0.0 - Excel export library
  * Copyright (c) 2025 Rogelio Urieta Camacho (RojeruSan)
  * MIT License
  * 
@@ -74,7 +74,7 @@ const withDepsConfig = {
             format: 'es',
             sourcemap: false,
             banner: `/*!
- * RsExcelLite v1.0.0 - Excel export library (ES Module)
+ * RsExcelLite v2.0.0 - Excel export library (ES Module)
  * Copyright (c) 2025 Rogelio Urieta Camacho (RojeruSan)
  * MIT License
  * 
@@ -87,7 +87,7 @@ const withDepsConfig = {
             format: 'cjs',
             sourcemap: false,
             banner: `/*!
- * RsExcelLite v1.0.0 - Excel export library (CommonJS)
+ * RsExcelLite v2.0.0 - Excel export library (CommonJS)
  * Copyright (c) 2025 Rogelio Urieta Camacho (RojeruSan)
  * MIT License
  * 
@@ -104,7 +104,7 @@ const withDepsConfig = {
                 'jszip': 'JSZip'
             },
             banner: `/*!
- * RsExcelLite v1.0.0 - Excel export library (UMD)
+ * RsExcelLite v2.0.0 - Excel export library (UMD)
  * Copyright (c) 2025 Rogelio Urieta Camacho (RojeruSan)
  * MIT License
  * 

@@ -1,22 +1,25 @@
-# RsExcelLite v1.0.1
+# RsExcelLite v2.0.0
 
 [![npm version](https://badge.fury.io/js/rs-excel-lite.svg)](https://badge.fury.io/js/rs-excel-lite)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Standalone](https://img.shields.io/badge/Standalone-Yes-green.svg)](https://github.com/RojeruSan/rs-excel-lite)
+[![Standalone](https://img.shields.io/badge/Standalone-Yes-green.svg)](https://github.com/RojeruSan/rsexcel-lite)
 
 **Complete standalone Excel export library for browser with JSZip included.**
 
 ## ✨ Características
 
-- ✅ **Completamente standalone** - JSZip incluido (~60KB minificado)
-- ✅ **Cero configuración** - Solo incluye y usa
-- ✅ **Ajuste automático de columnas** - Ancho inteligente de columnas
-- ✅ **Auto-filtros** - Filtros con una sola opción
-- ✅ **Protección de hojas** - Protección opcional con contraseña
-- ✅ **Soporte para fechas** - Formato automático de fechas
-- ✅ **Tipos de datos múltiples** - Texto, números, fechas, booleanos
-- ✅ **Ligero y rápido** - Solo lo necesario para exportar Excel
-- ✅ **Solo navegador** - No requiere Node.js
+* ✅ Completamente standalone – JSZip incluido (~60KB minificado)
+* ✅ Soporte para múltiples hojas – Organiza tus datos en varias hojas
+* ✅ Cero configuración – Solo incluye y usa
+* ✅ Ajuste automático de columnas – Ancho inteligente según contenido
+* ✅ Auto-filtros – Activación con una sola opción
+* ✅ Protección de hojas – Con soporte para contraseña (hasheada compatible con Excel)
+* ✅ Congelar paneles – Soporte para freezePane
+* ✅ Estilos de cabecera automáticos – Negrita en primera fila si se define
+* ✅ Soporte completo de tipos – Texto, números, fechas (Date), booleanos
+* ✅ Conversión automática de objetos – Con objectsToArrays()
+* ✅ Solo navegador – No requiere Node.js
+* ✅ Excelente compatibilidad – Funciona en todos los navegadores modernos
 
 ## 📦 Instalación
 
@@ -28,11 +31,11 @@ npm install rs-excel-lite
 <!-- Versión standalone completa -->
 ```html
 <!-- Versión standalone completa (JSZip incluido) -->
-<script src="https://cdn.jsdelivr.net/npm/rs-excel-lite@1.0.1/dist/rs-excel-lite.standalone.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/rs-excel-lite@2.0.0/dist/rs-excel-lite.standalone.min.js"></script>
 ```
 
 ### Descarga directa
-<a href="https://cdn.jsdelivr.net/npm/rs-excel-lite@1.0.1/dist/rs-excel-lite.standalone.min.js" target="_blank" rel="noreferrer"><span>rs-excel-lite.standalone.min.js</span></a>
+<a href="https://cdn.jsdelivr.net/npm/rs-excel-lite@2.0.0/dist/rs-excel-lite.standalone.min.js" target="_blank" rel="noreferrer"><span>rs-excel-lite.standalone.min.js</span></a>
 
 ## 🚀 Uso en 30 segundos
 ```html
@@ -40,8 +43,7 @@ npm install rs-excel-lite
 <html>
 <head>
     <title>Exportar Excel</title>
-    <!-- Solo esta línea es necesaria -->
-    <script src="https://cdn.jsdelivr.net/npm/rs-excel-lite@1.0.1/dist/rs-excel-lite.standalone.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/rs-excel-lite@2.0.0/dist/rs-excel-lite.standalone.min.js"></script>
 </head>
 <body>
 <button onclick="exportarExcel()">Exportar a Excel</button>
@@ -55,8 +57,13 @@ npm install rs-excel-lite
             ['Carlos Ruiz', 35, 'carlos@email.com', new Date('2024-02-20')]
         ];
 
-        // ¡Así de simple!
-        RsExcelLite.exportToExcel(datos, 'empleados.xlsx');
+        RsExcelLite.exportToExcel(datos, 'empleados.xlsx', 'Hoja1', {
+            autoFit: true,
+            headerRow: true,
+            headerStyle: true,
+            enableFilters: true,
+            freezePane: 'A2'
+        });
     }
 </script>
 </body>
@@ -66,106 +73,105 @@ npm install rs-excel-lite
 ## 📖 API Completa
 ### Método principal
 ```javascript
-/**
- * Exportar datos a archivo Excel
- * @param {Array<Array>} aoa - Array bidimensional con los datos
- * @param {string} [filename='export.xlsx'] - Nombre del archivo
- * @param {string} [sheetName='Sheet1'] - Nombre de la hoja
- * @param {Object} [options={}] - Opciones de exportación
- * @returns {Promise<void>}
- */
-RsExcelLite.exportToExcel(datos, nombreArchivo, nombreHoja, opciones);
-```
-### Opciones disponibles
+// Exportar hoja única
+RsExcelLite.exportToExcel(aoa, filename?, sheetName?, options?)
 
-Opción	Tipo	Default	Descripción
-autoFit	boolean	false	Ajustar automáticamente el ancho de columnas
-enableFilters	boolean	false	Habilitar autofiltros
-protectSheet	boolean	false	Proteger la hoja de cálculo
-protectPassword	string	''	Contraseña para protección
-dateFormat	string	'yyyy-mm-dd'	Formato de fechas
+// Exportar múltiples hojas
+RsExcelLite.exportSheets(sheets, filename?)
+
+// Compatibilidad retrocedida
+RsExcelLite.export(aoa, filename?, sheetName?)
+```
+
+### Parámetros comunes
+* aoa: Array<Array<any>> – Datos en formato array de arrays
+* filename: string – Nombre del archivo (por defecto: 'export.xlsx')
+* sheetName: string – Nombre de la hoja (por defecto: 'Sheet1')
+* sheets: Array<{ name: string; data: Array<Array<any>>; options?: Object }> – Configuración de múltiples hojas
+
+### Opciones de exportación
+
+La siguiente tabla describe las opciones disponibles para configurar el comportamiento del componente:
+
+| Opción | Tipo | Por defecto | Descripción |
+|--------|------|-------------|-------------|
+| `autoFit` | boolean | `false` | Ajusta el ancho de columnas automáticamente |
+| `headerRow` | boolean | `false` | Trata la primera fila como encabezado |
+| `headerStyle` | boolean | `true` | Aplica estilo de negrita al encabezado |
+| `enableFilters` | boolean | `false` | Habilita autofiltros |
+| `protectSheet` | boolean | `false` | Protege la hoja de cálculo |
+| `protectPassword` | string | `''` | Contraseña para la protección (hasheada en Excel) |
+| `freezePane` | string | `null` | Celda de referencia para congelar paneles (ej. 'A2') |
 
 ### Métodos auxiliares
 ```javascript
-// Convertir índice a letra de columna
-RsExcelLite.getColumnLetter(0);      // 'A'
-RsExcelLite.getColumnLetter(25);     // 'Z'
-RsExcelLite.getColumnLetter(26);     // 'AA'
+// Convertir índice de columna (0-based) a letra Excel
+RsExcelLite.getColumnLetter(0);  // 'A'
+RsExcelLite.getColumnLetter(26); // 'AA'
 
-// Calcular anchos de columnas
-const anchos = RsExcelLite.getColumnWidths(datos);
+// Calcular ancho óptimo de columnas
+const widths = RsExcelLite.getColumnWidths(datos);
 
-// Escapar XML
-const textoEscapado = RsExcelLite.escapeXml('Texto & especial');
+// Escapar texto para XML
+const escaped = RsExcelLite.escapeXml('<span>texto</span>');
+
+// Convertir objetos a arrays
+const aoa = RsExcelLite.objectsToArrays(data, headers, { includeHeaders: true });
+
+// Validar nombre de hoja
+const validation = RsExcelLite.isValidSheetName('Nombre Hoja');
+
+// Helper para crear configuración de hojas
+const sheet = RsExcelLite.createSheetConfig('Hoja1', datos, { autoFit: true });
 ```
 ## 📊 Ejemplos prácticos
-### Ejemplo 1: Exportar tabla HTML
+### Ejemplo 1: Múltiples hojas
 ```javascript
-function exportarTablaHTML(idTabla, nombreArchivo) {
-    const tabla = document.getElementById(idTabla);
-    const datos = [];
-    
-    // Encabezados
-    const encabezados = [];
-    tabla.querySelectorAll('th').forEach(th => {
-        encabezados.push(th.textContent);
-    });
-    datos.push(encabezados);
-    
-    // Filas
-    tabla.querySelectorAll('tbody tr').forEach(tr => {
-        const fila = [];
-        tr.querySelectorAll('td').forEach(td => {
-            fila.push(td.textContent);
-        });
-        datos.push(fila);
-    });
-    
-    RsExcelLite.exportToExcel(datos, nombreArchivo, 'Datos', {
-        autoFit: true,
-        enableFilters: true
-    });
-}
-```
-### Ejemplo 2: Datos con tipos mixtos
-```javascript
-const datosMixtos = [
-    ['Producto', 'Cantidad', 'Precio', 'En stock', 'Fecha'],
-    ['Laptop', 5, 1200.50, true, new Date('2024-01-15')],
-    ['Mouse', 150, 25.99, true, new Date('2024-02-01')],
-    ['Teclado', 0, 45.00, false, new Date('2024-03-10')]
+const sheets = [
+    RsExcelLite.createSheetConfig('Clientes', [
+        ['ID', 'Nombre', 'Email'],
+        [1, 'Ana', 'ana@email.com']
+    ], { autoFit: true, headerRow: true }),
+    RsExcelLite.createSheetConfig('Ventas', [
+        ['Producto', 'Total'],
+        ['Laptop', 1200]
+    ], { enableFilters: true })
 ];
 
-RsExcelLite.exportToExcel(datosMixtos, 'inventario.xlsx', 'Inventario', {
-    autoFit: true,
-    enableFilters: true,
-    dateFormat: 'dd/mm/yyyy'
-});
+RsExcelLite.exportSheets(sheets, 'reporte.xlsx');
 ```
-
-### Ejemplo 3: Hoja protegida
+### Ejemplo 2: Protección con contraseña
 ```javascript
-const datosConfidenciales = [
-    ['ID', 'Nombre', 'Salario'],
-    [1, 'Ana García', 45000],
-    [2, 'Luis Martínez', 52000],
-    [3, 'Sofía Rodríguez', 38000]
-];
-
-RsExcelLite.exportToExcel(datosConfidenciales, 'nomina.xlsx', 'Nómina', {
+RsExcelLite.exportToExcel(datos, 'confidencial.xlsx', 'Datos', {
     protectSheet: true,
-    protectPassword: 'clave123',
+    protectPassword: 'miClaveSegura',
     autoFit: true
 });
 ```
 
+### Ejemplo 3: Conversión desde objetos
+```javascript
+const data = [
+    { id: 1, name: 'Juan', active: true },
+    { id: 2, name: 'María', active: false }
+];
+
+const aoa = RsExcelLite.objectsToArrays(data, [['ID', 'id'], ['Nombre', 'name'], ['Activo', 'active']]);
+RsExcelLite.exportToExcel(aoa, 'usuarios.xlsx', 'Usuarios', { headerRow: true });
+```
+
 ## 🔧 Builds disponibles
 
-Archivo	Tamaño	Descripción	Uso recomendado
-rs-excel-lite.standalone.min.js	~60KB	Todo incluido (JSZip + RsExcelLite)	Navegador (CDN)
-rs-excel-lite.min.js	~15KB	Solo RsExcelLite	Si ya tienes JSZip
-index.esm.js	~15KB	Módulo ES	Webpack/Rollup
-index.cjs.js	~15KB	CommonJS	Node.js (con jsdom)
+# Archivos de la Biblioteca
+
+La siguiente tabla describe los diferentes archivos disponibles y sus características:
+
+| Archivo | Tamaño | Descripción | Uso recomendado |
+|---------|--------|-------------|-----------------|
+| `rs-excel-lite.standalone.min.js` | ~60KB | Todo incluido (JSZip + RsExcelLite) | Navegador (CDN) |
+| `rs-excel-lite.min.js` | ~15KB | Solo RsExcelLite | Si ya tienes JSZip |
+| `index.esm.js` | ~15KB | Módulo ES | Webpack, Vite, Rollup |
+| `index.cjs.js` | ~15KB | CommonJS | Node.js (con jsdom) |
 
 ## 🌐 Compatibilidad
 * Chrome 60+
