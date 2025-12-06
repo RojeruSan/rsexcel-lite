@@ -1,0 +1,53 @@
+{
+  "name": "rs-excel-lite",
+  "version": "1.0.0",
+  "description": "Complete standalone Excel export library for browser with JSZip included",
+  "main": "dist/index.cjs.js",
+  "module": "dist/index.esm.js",
+  "browser": "dist/index.umd.js",
+  "unpkg": "dist/rs-excel-lite.standalone.min.js",
+  "jsdelivr": "dist/rs-excel-lite.standalone.min.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "LICENSE",
+    "LICENSE-JSZIP.md",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "npm run build:standalone && npm run build:withdeps",
+    "build:standalone": "rollup -c --environment BUILD:standalone",
+    "build:withdeps": "rollup -c --environment BUILD:withdeps",
+    "dev": "rollup -c --environment BUILD:standalone -w",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "excel",
+    "export",
+    "xlsx",
+    "spreadsheet",
+    "browser",
+    "lightweight",
+    "standalone",
+    "jszip"
+  ],
+  "author": "Rogelio Urieta Camacho (RojeruSan)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RojeruSan/rsexcel-lite.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RojeruSan/rsexcel-lite/issues"
+  },
+  "homepage": "https://github.com/RojeruSan/rsexcel-lite#readme",
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^25.0.7",
+    "@rollup/plugin-node-resolve": "^15.2.3",
+    "@rollup/plugin-terser": "^0.4.4",
+    "rollup": "^4.9.6"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1"
+  }
+}
