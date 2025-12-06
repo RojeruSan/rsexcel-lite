@@ -1,5 +1,5 @@
-// RsExcelLite v1.0.0
-// Copyright (c) 2024 Rogelio Urieta Camacho (RojeruSan)
+// RsExcelLite v1.0.1
+// Copyright (c) 2025 Rogelio Urieta Camacho (RojeruSan)
 // MIT License
 //
 // Includes JSZip v3.10.1
@@ -16,7 +16,7 @@ import JSZip from 'jszip';
  * @description Lightweight Excel export with JSZip bundled
  */
 let RsExcelLite = {
-    version: '1.0.0',
+    version: '1.0.1',
 
     /**
      * Convert column index to Excel column letter (0 = A, 1 = B, ...)
@@ -60,7 +60,6 @@ let RsExcelLite = {
      * @param {boolean} [options.enableFilters=false] - Enable auto-filter
      * @param {boolean} [options.protectSheet=false] - Protect the worksheet
      * @param {string} [options.protectPassword=''] - Password for protection
-     * @param {string} [options.dateFormat='yyyy-mm-dd'] - Date format
      * @returns {Promise<void>}
      */
     async exportToExcel(aoa, filename = 'export.xlsx', sheetName = 'Sheet1', options = {}) {
@@ -96,39 +95,52 @@ let RsExcelLite = {
                 colsXml += '</cols>';
             }
 
-            // Prepare styles for dates
-            const dateFormat = options.dateFormat || 'yyyy-mm-dd';
-            const dateStyleId = 1;
-            const hasDates = this._hasDates(aoa);
-
-            // Generate sheetData XML
+            // Generate sheetData XML - VERSIÓN SIMPLIFICADA Y COMPATIBLE
             let sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
                 '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"' +
-                ' xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">';
+                ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">';
 
             sheetXml += colsXml;
             sheetXml += '<sheetData>';
 
-            // Generate rows and cells
+            // Shared strings collection
+            const sharedStrings = [];
+            const sharedStringsMap = new Map();
+
+            // Generate rows and cells - USANDO MÉTODO COMPATIBLE
             for (let i = 0; i < aoa.length; i++) {
                 sheetXml += `<row r="${i + 1}">`;
                 for (let j = 0; j < aoa[i].length; j++) {
                     const rawValue = aoa[i][j];
                     const ref = this.getColumnLetter(j) + (i + 1);
 
-                    if (rawValue == null) {
+                    if (rawValue == null || rawValue === '') {
+                        // Empty cell
                         sheetXml += `<c r="${ref}"/>`;
                     } else if (typeof rawValue === 'number') {
+                        // Number
                         sheetXml += `<c r="${ref}"><v>${rawValue}</v></c>`;
                     } else if (typeof rawValue === 'boolean') {
+                        // Boolean - Excel uses 1 for true, 0 for false
                         sheetXml += `<c r="${ref}" t="b"><v>${rawValue ? 1 : 0}</v></c>`;
                     } else if (rawValue instanceof Date) {
-                        // Excel date format (OLE Automation date)
+                        // Date - Excel uses OLE Automation date format
                         const excelDate = 25569.0 + ((rawValue.getTime() - (rawValue.getTimezoneOffset() * 60 * 1000)) / (1000 * 60 * 60 * 24));
-                        sheetXml += `<c r="${ref}" s="${dateStyleId}"><v>${excelDate.toFixed(6)}</v></c>`;
+                        sheetXml += `<c r="${ref}" s="1"><v>${excelDate.toFixed(6)}</v></c>`;
                     } else {
-                        const str = this.escapeXml(String(rawValue));
-                        sheetXml += `<c r="${ref}" t="inlineStr"><is><t>${str}</t></is></c>`;
+                        // String - using shared strings for better compatibility
+                        const strValue = String(rawValue);
+                        const escapedStr = this.escapeXml(strValue);
+
+                        // Add to shared strings if not already present
+                        let stringIndex = sharedStringsMap.get(strValue);
+                        if (stringIndex === undefined) {
+                            stringIndex = sharedStrings.length;
+                            sharedStrings.push(escapedStr);
+                            sharedStringsMap.set(strValue, stringIndex);
+                        }
+
+                        sheetXml += `<c r="${ref}" t="s"><v>${stringIndex}</v></c>`;
                     }
                 }
                 sheetXml += '</row>';
@@ -157,19 +169,20 @@ let RsExcelLite = {
             // Create ZIP package
             const zip = new JSZip();
 
-            // [Content_Types].xml
+            // === [Content_Types].xml ===
             zip.file('[Content_Types].xml',
                 '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
                 '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
                 '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
-                '<Default Extension="xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+                '<Default Extension="xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
                 '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
                 '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
-                (hasDates ? '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' : '') +
+                '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>' +
+                '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
                 '</Types>'
             );
 
-            // Workbook
+            // === Workbook ===
             zip.file('xl/workbook.xml',
                 '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
                 '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
@@ -184,43 +197,81 @@ let RsExcelLite = {
                 '</workbook>'
             );
 
-            // Worksheet
+            // === Worksheet ===
             zip.file('xl/worksheets/sheet1.xml', sheetXml);
 
-            // Styles (only if we have dates)
-            if (hasDates) {
-                const formatCode = this._getExcelDateFormat(dateFormat);
-                zip.file('xl/styles.xml',
-                    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-                    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-                    '<numFmts count="1">' +
-                    `<numFmt numFmtId="164" formatCode="${formatCode}"/>` +
-                    '</numFmts>' +
-                    '<cellXfs count="2">' +
-                    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
-                    '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
-                    '</cellXfs>' +
-                    '</styleSheet>'
-                );
-            }
+            // === Shared Strings ===
+            let sharedStringsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="' +
+                sharedStrings.length + '" uniqueCount="' + sharedStrings.length + '">';
 
-            // Relationships
-            let relsXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+            sharedStrings.forEach(str => {
+                sharedStringsXml += `<si><t>${str}</t></si>`;
+            });
+
+            sharedStringsXml += '</sst>';
+            zip.file('xl/sharedStrings.xml', sharedStringsXml);
+
+            // === Styles (basic styles including date format) ===
+            zip.file('xl/styles.xml',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+                '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+                '<fonts count="1">' +
+                '<font>' +
+                '<sz val="11"/>' +
+                '<name val="Calibri"/>' +
+                '<family val="2"/>' +
+                '</font>' +
+                '</fonts>' +
+                '<fills count="2">' +
+                '<fill>' +
+                '<patternFill patternType="none"/>' +
+                '</fill>' +
+                '<fill>' +
+                '<patternFill patternType="gray125"/>' +
+                '</fill>' +
+                '</fills>' +
+                '<borders count="1">' +
+                '<border>' +
+                '<left/>' +
+                '<right/>' +
+                '<top/>' +
+                '<bottom/>' +
+                '<diagonal/>' +
+                '</border>' +
+                '</borders>' +
+                '<cellStyleXfs count="1">' +
+                '<xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>' +
+                '</cellStyleXfs>' +
+                '<cellXfs count="2">' +
+                '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+                '<xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+                '</cellXfs>' +
+                '<cellStyles count="1">' +
+                '<cellStyle name="Normal" xfId="0" builtinId="0"/>' +
+                '</cellStyles>' +
+                '<dxfs count="0"/>' +
+                '<tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleMedium9"/>' +
+                '</styleSheet>'
+            );
+
+            // === Relationships ===
+            zip.file('xl/_rels/workbook.xml.rels',
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
                 '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
                 '<Relationship Id="rId1" ' +
                 'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" ' +
-                'Target="worksheets/sheet1.xml"/>';
+                'Target="worksheets/sheet1.xml"/>' +
+                '<Relationship Id="rId2" ' +
+                'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" ' +
+                'Target="sharedStrings.xml"/>' +
+                '<Relationship Id="rId3" ' +
+                'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" ' +
+                'Target="styles.xml"/>' +
+                '</Relationships>'
+            );
 
-            if (hasDates) {
-                relsXml += '<Relationship Id="rId2" ' +
-                    'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" ' +
-                    'Target="styles.xml"/>';
-            }
-
-            relsXml += '</Relationships>';
-            zip.file('xl/_rels/workbook.xml.rels', relsXml);
-
-            // Root relationships
+            // === Root relationships ===
             zip.folder('_rels').file('.rels',
                 '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
                 '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
@@ -233,11 +284,7 @@ let RsExcelLite = {
             // Generate blob
             const blob = await zip.generateAsync({
                 type: 'blob',
-                mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                compression: 'DEFLATE',
-                compressionOptions: {
-                    level: 6
-                }
+                mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
             });
 
             // Download file
@@ -247,23 +294,6 @@ let RsExcelLite = {
             console.error('RsExcelLite: Error generating Excel file:', error);
             throw error;
         }
-    },
-
-    /**
-     * Check if data contains Date objects
-     * @param {Array<Array<any>>} aoa - Data array
-     * @returns {boolean}
-     * @private
-     */
-    _hasDates(aoa) {
-        for (let i = 0; i < aoa.length; i++) {
-            for (let j = 0; j < aoa[i].length; j++) {
-                if (aoa[i][j] instanceof Date) {
-                    return true;
-                }
-            }
-        }
-        return false;
     },
 
     /**
@@ -283,29 +313,12 @@ let RsExcelLite = {
     },
 
     /**
-     * Convert date format to Excel format code
-     * @param {string} format - Date format
-     * @returns {string} Excel format code
-     * @private
-     */
-    _getExcelDateFormat(format) {
-        const formats = {
-            'yyyy-mm-dd': 'yyyy-mm-dd',
-            'dd/mm/yyyy': 'dd/mm/yyyy',
-            'mm/dd/yyyy': 'mm/dd/yyyy',
-            'dd-mm-yyyy': 'dd-mm-yyyy',
-            'mm-dd-yyyy': 'mm-dd-yyyy',
-            'yyyy/mm/dd': 'yyyy/mm/dd'
-        };
-        return formats[format] || 'yyyy-mm-dd';
-    },
-
-    /**
      * Escape XML special characters
      * @param {string} text - Text to escape
      * @returns {string} Escaped text
      */
     escapeXml(text) {
+        if (text == null) return '';
         return String(text)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
@@ -340,30 +353,13 @@ let RsExcelLite = {
     },
 
     /**
-     * Export multiple sheets to Excel (basic implementation)
-     * @param {Object} sheets - Object with sheet names as keys and data as values
-     * @param {string} filename - Output filename
-     * @param {Object} options - Export options
-     * @returns {Promise<void>}
+     * Simple export method (backward compatibility)
+     * @param {Array<Array<any>>} aoa - Array of arrays containing the data
+     * @param {string} [filename='export.xlsx'] - Output filename
+     * @param {string} [sheetName='Sheet1'] - Worksheet name
      */
-    async exportMultipleSheets(sheets, filename = 'export.xlsx', options = {}) {
-        if (!sheets || typeof sheets !== 'object') {
-            throw new Error('Sheets must be an object with sheet names as keys');
-        }
-
-        const sheetNames = Object.keys(sheets);
-        if (sheetNames.length === 0) {
-            throw new Error('No sheets provided');
-        }
-
-        // For v1.0.0, export the first sheet only
-        // Full multi-sheet support will be added in future versions
-        const firstSheetName = sheetNames[0];
-        const firstSheetData = sheets[firstSheetName];
-
-        console.warn('RsExcelLite: Multiple sheets export is limited in v1.0.0. Exporting first sheet only.');
-
-        return this.exportToExcel(firstSheetData, filename, firstSheetName, options);
+    async export(aoa, filename = 'export.xlsx', sheetName = 'Sheet1') {
+        return this.exportToExcel(aoa, filename, sheetName);
     }
 };
 

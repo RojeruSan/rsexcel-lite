@@ -1,4 +1,4 @@
-# RsExcelLite v1.0.0
+# RsExcelLite v1.0.1
 
 [![npm version](https://badge.fury.io/js/rs-excel-lite.svg)](https://badge.fury.io/js/rs-excel-lite)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -28,11 +28,11 @@ npm install rs-excel-lite
 <!-- Versión standalone completa -->
 ```html
 <!-- Versión standalone completa (JSZip incluido) -->
-<script src="https://cdn.jsdelivr.net/npm/rs-excel-lite@1.0.0/dist/rs-excel-lite.standalone.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/rs-excel-lite@1.0.1/dist/rs-excel-lite.standalone.min.js"></script>
 ```
 
 ### Descarga directa
-<a href="https://cdn.jsdelivr.net/npm/rs-excel-lite@1.0.0/dist/rs-excel-lite.standalone.min.js" target="_blank" rel="noreferrer"><span>rs-excel-lite.standalone.min.js</span></a>
+<a href="https://cdn.jsdelivr.net/npm/rs-excel-lite@1.0.1/dist/rs-excel-lite.standalone.min.js" target="_blank" rel="noreferrer"><span>rs-excel-lite.standalone.min.js</span></a>
 
 ## 🚀 Uso en 30 segundos
 ```html
@@ -41,7 +41,7 @@ npm install rs-excel-lite
 <head>
     <title>Exportar Excel</title>
     <!-- Solo esta línea es necesaria -->
-    <script src="https://cdn.jsdelivr.net/npm/rs-excel-lite@1.0.0/dist/rs-excel-lite.standalone.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/rs-excel-lite@1.0.1/dist/rs-excel-lite.standalone.min.js"></script>
 </head>
 <body>
 <button onclick="exportarExcel()">Exportar a Excel</button>
